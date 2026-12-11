@@ -1,0 +1,13 @@
+interface:
+  display_name: K10の論点設計
+  short_description: 新規事業や身近な疑問を、答えを左右する検証可能な問いに分けます
+  default_prompt: $k10-issue-tree を使って、次の相談を論点分解して。全体の構造と、最初に確かめるべき問いまで見せて。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
