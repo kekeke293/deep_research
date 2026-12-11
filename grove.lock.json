@@ -1,0 +1,27 @@
+{
+  "source": "foxn2000/grove-deep-research",
+  "branch": "main",
+  "commit": "4eeebb52e5013e9c4ec934b60897e9d7e42a785b",
+  "entries": {
+    "LICENSE": {
+      "mode": "100644",
+      "sha": "2336c03b20f360111e1b1a4b5de70e8456833948"
+    },
+    "chatgpt": {
+      "mode": "040000",
+      "sha": "55fa330052a5bc701ef68a2ee5cf51aa122ad2a7"
+    },
+    "claude-code": {
+      "mode": "040000",
+      "sha": "50457ebcc2e149cbe26a41192e1c23e49bddf17e"
+    },
+    "codex": {
+      "mode": "040000",
+      "sha": "e74e06910d88045b80590f1f922ec2eaaf07c11e"
+    },
+    "grok": {
+      "mode": "040000",
+      "sha": "0fc695100d363af068a5bf05be3b4389b7c701f4"
+    }
+  }
+}
