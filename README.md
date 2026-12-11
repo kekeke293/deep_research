@@ -1,14 +1,58 @@
-# K10の論点設計
+# K10 Deep Research
 
-新規事業の相談や日常の疑問から、**何が分かれば答えを出せるか**を整理する日本語の Agent Skill です。大論点を一文にし、検証できる小さな問いに分け、最初に確かめることを選びます。
+「何が分かれば判断できるか」を[K10の論点設計](SKILL.md)で整理し、必要なときだけ[Grove](grove/)で調べます。新規事業、数字が変化した原因、日常の疑問に使えます。
 
-## 使い方
+## まず試す
 
-スキルを読み込んだ環境で、相談に「論点分解だけ」と添えます。
+> K10リサーチで、ホテルから空港に荷物を届ける事業に参入する余地があるか、論点分解して調査まで。既存の代替手段も比較し、見送るべき条件を教えて。
 
-> $k10-issue-tree 内見予約のリマインドを増やすべきか、論点分解だけして。何を最初に確かめるといい？
+| 頼み方 | どこまで進むか |
+| --- | --- |
+| 「論点分解だけ」 | 大論点、中論点、小論点、最初の問いまで。検索はしません |
+| 「Groveへの調査依頼にして」 | 優先する問い、対立仮説、必要な証拠、終了条件をまとめます |
+| 「K10リサーチで、料金と受付締切を比較して」 | **Search** で料金表、改定告知、適用条件を確認します |
+| 「K10リサーチで、採算が合う条件まで調べて」 | **Insight** で仮説を検証し、根拠と結論が変わる条件を示します |
 
-### 出力例
+`grove-search` または `grove-insight` を直接指定すれば、K10の分解を挟まずにGroveの原版を使えます。
+
+## ChatGPTで使う
+
+K10の論点設計を呼び出して、上の依頼文を入力します。モデルは自分で選びます。専用のAPIキーやローカル環境は要りません。
+
+- **通常GPT** では論点を絞り、原則2周まで、各周3問までを順番に調べます。1周目は判断を左右する事実、2周目は反例と更新情報を確認します。別々の担当者による監査は行いません。
+- **Proで並列処理が使える場合** は複数の枝を分担し、Groveの標準手順で調査と反証を進めます。並列機能が使えなければ逐次実行に切り替えます。
+
+GitHub連携でこの非公開リポジトリを読める場合、K10はここにあるChatGPT版を優先します。連携がなければインストール済みの版を使います。スキルを読み込めない環境では、このページの [SKILL.md](SKILL.md) と下表の該当する資料を会話に添付し、「K10の手順で」と指定してください。ファイル名の重複を避けるため、ルートのファイルは添付時に `K10.md` として構いません。
+
+| 手順 | ChatGPT用の添付ファイル |
+| --- | --- |
+| 事実を集める | [Search本体](grove/chatgpt/grove-search/SKILL.md)・[調査の手順](grove/chatgpt/grove-search/references/agent-brief.md) |
+| 仮説を検証する | [Insight本体](grove/chatgpt/grove-insight/SKILL.md)・[分担と検証](grove/chatgpt/grove-insight/references/briefs.md)・[報告書](grove/chatgpt/grove-insight/references/report.md) |
+
+通常GPTの規模はK10向けの設定です。上流ではPro向けとして配布され、並列機能が使えない場合の手順も記載されています。Web検索が使えないときは、渡した資料の範囲で検証し、外部確認が必要な点を残します。
+
+## CodexとClaude Codeで使う
+
+MacまたはLinuxで、使う環境の行だけ実行します。
+
+```sh
+git clone https://github.com/kekeke293/deep_research.git
+cd deep_research
+sh scripts/link-skills.sh codex
+sh scripts/link-skills.sh claude-code
+```
+
+[導入スクリプト](scripts/link-skills.sh)はK10、Search、Insightの3本を各CLIのスキル用フォルダにリンクします。既存の別ファイルがあれば上書きせず止まります。クローンしたフォルダは残してください。[Codex版](grove/codex/)のInsightは[Claude Code版](grove/claude-code/)の資料とスクリプトを相対リンクで共有しています。
+
+CLI版InsightにはPython 3.9以上とログイン済みの検索用CLI、Codex版Insightにはさらに `tmux` が必要です。Codex版Searchでは `timeout` を使います。CLI版は外部の検索役を起動し、実行記録を保存する場合があります。初回は「軽く」と指定し、調査規模と使用するCLIを確認してください。機密資料や認証情報は調査フォルダに含めないでください。
+
+## Grok Botで使う
+
+[Grok Bot版](grove/grok/)を使用します。非公開リポジトリにアクセスできない場合は、[Search](grove/grok/grove-search/)か[Insight](grove/grok/grove-insight/)の `SKILL.md` と同じフォルダの `references/` 内の資料を添付します。K10の分解から始める場合はルートの手順も加えます。Xの投稿を手がかりにしたときも、原典の内容と日付を確認します。
+
+## 論点分解だけの出力例
+
+> 内見予約のリマインドを増やすべきか、論点分解だけして。
 
 **大論点**　連絡を増やすことで、追加の負担に見合うだけ実際の来店を増やせるか？
 
@@ -27,26 +71,12 @@
 - **純粋な疑問**　「同じ道でも帰りが短く感じられる理由を、検証する問いだけにして」
 - **既存案の見直し**　「このイシューツリーの抜けと重複を直し、どの判断に効くか示して」
 
-## ファイル
+[分解例5件](references/examples.md)と[動作確認の質問](tests/cases.md)も参照できます。
 
-| パス | 用途 |
-| --- | --- |
-| [SKILL.md](SKILL.md) | 起動条件、分解の手順、優先順位の決め方 |
-| [references/examples.md](references/examples.md) | 切り口の選び方と分解例5件 |
-| [agents/openai.yaml](agents/openai.yaml) | 表示名と最初の依頼文 |
-| [assets/icon.svg](assets/icon.svg) | スキル用アイコン |
-| [tests/cases.md](tests/cases.md) | 指示を変更したときの動作確認3問 |
+## Groveの更新範囲
 
-## 手元で使う
+[foxn2000/grove-deep-research](https://github.com/foxn2000/grove-deep-research) の `main` から、指定した4環境の原本と [MITライセンス](grove/LICENSE) を `grove/` に収録します。著作権表示は Copyright (c) 2026 Holy Fox です。[grove.lock.json](grove.lock.json) に取得したコミットと各フォルダの識別子を記録します。
 
-このリポジトリ自体が1つのスキルです。アクセス権のある環境でクローンし、`SKILL.md` が入ったフォルダを対応するエージェントに読み込ませます。専用の検索APIや追加の実行環境は不要です。
+ChatGPTの週次ルーティンが2026年12月16日から2027年3月31日まで、日本時間の毎週水曜朝に変更を確認します。4環境に無関係な変更だけなら更新しません。ライセンスや外部送信の変更、リンク切れ、手元の独自変更との競合などは自動反映を保留します。K10固有の編集は `grove/` の外に置いてください。
 
-```sh
-git clone https://github.com/kekeke293/deep_research.git k10-issue-tree
-```
-
-## 調査に進むとき
-
-[grove-deep-research](https://github.com/foxn2000/grove-deep-research) と組み合わせる場合は「この論点をGroveに渡す調査依頼にまとめて」と続けます。大論点、優先する小論点、対立仮説、必要な証拠、終了条件を整理します。Groveの起動は別途行います。
-
-このリポジトリは個人用の独自設計です。GitHub上での変更は、導入済みのスキルには自動反映されません。
+自動更新の対象はGitHub上の `grove/` と `grove.lock.json` だけです。ChatGPTに導入済みの原版やGrok Botの添付資料はその時点のコピーです。手元でリンクしたCLI版には `git pull --ff-only` 後に反映されます。更新内容の確認には `python3 tests/check_grove.py` を使えます。Gitのインデックスと記録された識別子を照合し、上流コードを実行せずに構成やリンクを検査します。
